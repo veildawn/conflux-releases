@@ -4,7 +4,7 @@
 
 Public downloads, deployment templates, CI, and releases for **Conflux**, a multi-tenant proxy node management platform with five built-in protocols, external subscription sharing, six-client subscription compilation, conserved traffic quotas (`L = U + R + A`), DNS/ACME automation, and a bilingual console.
 
-The current stable release is [v0.0.35](https://github.com/veildawn/conflux-releases/releases/tag/v0.0.35). See [all releases](https://github.com/veildawn/conflux-releases/releases) for release history. Application source is maintained in the private `veildawn/conflux-service` repository; all GitHub Actions run in this public repository. Actions are disabled in the private repository.
+The current stable release is [v0.0.36](https://github.com/veildawn/conflux-releases/releases/tag/v0.0.36). See [all releases](https://github.com/veildawn/conflux-releases/releases) for release history. Application source is maintained in the private `veildawn/conflux-service` repository; all GitHub Actions run in this public repository. Actions are disabled in the private repository.
 
 Clients connect to the selected node, which forwards traffic to the destination. The control server distributes subscriptions, configuration, and quota grants; ordinary proxy payload does not pass through it. Explicit node chaining adds the configured relay hops. The five built-in protocols are VLESS + REALITY, Hysteria2, Trojan, Shadowsocks 2022, and Snell v6. External subscriptions also support TUIC.
 
@@ -14,15 +14,15 @@ Clients connect to the selected node, which forwards traffic to the destination.
 | --- | --- |
 | `conflux-server`, `conflux-agent`, `conflux-runtime`, `conflux-updater`, `conflux-ctl` | Linux `amd64` / `arm64` |
 | `conflux-agent`, `conflux-ctl` | macOS (`darwin`) `amd64` / `arm64` |
-| `conflux-agent` (`monitor_only`) | Windows `amd64` / `arm64` |
-| `ghcr.io/veildawn/conflux-release:0.0.35` | Linux `amd64` / `arm64` container image |
-| `conflux-runtime-0.0.35-source.tar.gz` | Source for the GPL-3.0-or-later runtime embedding `Xray-core 26.11.9` and built-in Snell v6, dependency lockfiles, build instructions, and license notice |
+| `conflux-server`, `conflux-agent`, `conflux-runtime`, `conflux-updater`, `conflux-ctl` | Windows `amd64` / `arm64` |
+| `ghcr.io/veildawn/conflux-release:0.0.36` | Linux `amd64` / `arm64` container image |
+| `conflux-runtime-0.0.36-source.tar.gz` | Source for the GPL-3.0-or-later runtime embedding `Xray-core 26.11.9` and built-in Snell v6, dependency lockfiles, build instructions, and license notice |
 
 The [GHCR image](https://github.com/veildawn/conflux-releases/pkgs/container/conflux-release) is public and can be pulled without signing in. The package name is **`conflux-release`** (singular); this repository is **`conflux-releases`** (plural). Pin a version or digest for a reproducible deployment; `latest` is a mutable tag.
 
 ## Installation
 
-The examples below install **0.0.35** explicitly. Native server and Agent installers support Debian 12/13 and Ubuntu 22.04/24.04/26.04 with systemd, on `amd64` or `arm64`. They require root, local storage, `curl`, OpenSSL with Ed25519 support, `sha256sum`, and Python 3. Monitor-only Agent enrollment also supports Linux, macOS, Windows, and Docker; the standalone CLI supports Linux and macOS.
+The examples below install **0.0.36** explicitly. Native server and Agent installers support Debian 12/13 and Ubuntu 22.04/24.04/26.04 with systemd, on `amd64` or `arm64`. They require root, local storage, `curl`, OpenSSL with Ed25519 support, `sha256sum`, and Python 3. Monitor-only Agent enrollment also supports Linux, macOS, Windows, and Docker; the standalone CLI supports Linux, macOS and Windows.
 
 ### Download and Verify Installers
 
@@ -30,7 +30,7 @@ Run in a new working directory. Download the checksum signature and installers f
 
 ```sh
 set -eu
-RELEASE_VERSION=0.0.35
+RELEASE_VERSION=0.0.36
 RELEASE_URL="https://github.com/veildawn/conflux-releases/releases/download/v${RELEASE_VERSION}"
 for file in release-pubkey.pem checksums.txt checksums.txt.sig install-server.sh install-agent.sh install-ctl.sh; do
   curl -fsSL "$RELEASE_URL/$file" -o "$file"
@@ -62,7 +62,7 @@ The fingerprint above and [release-pubkey.pem](release-pubkey.pem) are the publi
 From the verified download directory, supply an existing PostgreSQL database and your external HTTPS URL:
 
 ```sh
-sudo bash ./install-server.sh --version 0.0.35 \
+sudo bash ./install-server.sh --version 0.0.36 \
   --public-base-url https://conflux.example.com \
   --database-url 'postgres://conflux:REPLACE_WITH_PASSWORD@127.0.0.1:5432/conflux?sslmode=disable' \
   --release-pubkey-pem "$PWD/release-pubkey.pem"
@@ -77,7 +77,7 @@ Native installation listens on `127.0.0.1:8080`. Configure an HTTPS reverse prox
 Create a 15-minute enrollment token in **Hosts → Connect VPS**. Save it to a root-readable `0600` file on the target host, then run the verified installer there:
 
 ```sh
-sudo bash ./install-agent.sh --version 0.0.35 \
+sudo bash ./install-agent.sh --version 0.0.36 \
   --server https://conflux.example.com \
   --enroll-token-file /root/conflux-enroll-token \
   --release-pubkey-pem "$PWD/release-pubkey.pem"
@@ -99,7 +99,7 @@ Managed nodes support direct connections in `default` and `unshaped` modes. Subs
 From the verified download directory:
 
 ```sh
-sh ./install-ctl.sh --version 0.0.35 --install-dir "$HOME/.local/bin"
+sh ./install-ctl.sh --version 0.0.36 --install-dir "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 conflux-ctl version
 
@@ -113,6 +113,52 @@ conflux-ctl ops alerts --me
 Cluster administrators can use `conflux-ctl ops tasks` and `conflux-ctl ops alerts` for cluster-wide activity. Run `conflux-ctl skill rules` for instructions on binding and ordering subscription rules and previewing changes across all six clients.
 
 The native server and Agent installers verify the Ed25519 signatures and SHA-256 digests in the binary manifests. When downloading from GitHub Releases, the CLI installer requires OpenSSL with Ed25519 support and verifies the signature on `checksums.txt` before checking the artifact's SHA-256 digest. For artifacts served by a control plane, it checks the SHA-256 digest against the `X-Artifact-SHA256` response header and verifies the Ed25519 signature on the `.manifest.json` sidecar (falling back to verified GitHub Releases assets when unavailable).
+
+### Native Windows installation
+
+Download `conflux-0.0.36-windows-<arch>.zip` with all five binaries and the embedded console. Choose `amd64` or `arm64`, verify the ZIP against the signed checksums above, extract it and open elevated 64-bit PowerShell there. No WSL or Docker is required. The server needs an existing PostgreSQL database. Supply its connection string through the process environment variable `CONFLUX_DATABASE_URL`.
+
+Run this in a new, empty directory with OpenSSL 3 or newer on PATH. On ARM64 set `$arch` to `arm64`.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$arch = 'amd64'
+$zip = "conflux-0.0.36-windows-$arch.zip"
+$url = 'https://github.com/veildawn/conflux-releases/releases/download/v0.0.36'
+foreach ($file in 'release-pubkey.pem','checksums.txt','checksums.txt.sig',$zip) {
+    curl.exe -fsSL "$url/$file" -o $file
+    if ($LASTEXITCODE) { throw "Download failed for $file" }
+}
+openssl pkey -pubin -in release-pubkey.pem -outform DER -out key.der
+if ($LASTEXITCODE -or (Get-FileHash key.der).Hash -ne '5e7b7b3c6bf91b15c5a7afcf93fe9904ab329d958d63fba5816566e2bab48ea7') { throw 'Unexpected signing key' }
+[IO.File]::WriteAllBytes((Join-Path $PWD 'sig.bin'),[Convert]::FromBase64String((Get-Content checksums.txt.sig -Raw)))
+openssl pkeyutl -verify -pubin -inkey key.der -keyform DER -rawin -in checksums.txt -sigfile sig.bin
+if ($LASTEXITCODE) { throw 'Invalid signature' }
+$expected = (Get-FileHash $zip).Hash + '  ' + $zip
+if ($expected -notin (Get-Content checksums.txt)) { throw 'Invalid ZIP digest' }
+Expand-Archive $zip -DestinationPath .\Conflux
+Set-Location .\Conflux
+```
+
+Install the server and embedded console
+
+```powershell
+.\install-windows.ps1 -Role Server -Server https://conflux.example.com
+Get-Service conflux-server,conflux-updater
+```
+
+The Server role also installs `conflux-runtime.exe` next to the server. When you enable a local node in the console, the server starts its own runtime process. Leave the separate Node role for managed remote hosts.
+
+The server listens on `127.0.0.1:8080` by default. Use `-Port` to change it. Configure a WebSocket-capable HTTPS reverse proxy for external access. Find the 30-minute initial setup token in `%ProgramData%\Conflux\logs\conflux-server.log`. Back up PostgreSQL and the entire `%ProgramData%\Conflux` directory, including keys and the node ledger.
+
+For a managed node, create a single-use enrollment token in the console, save it in an administrator-only file, then run these commands on the node. For monitoring alone, replace `Node` with `Monitor` and use a matching token. Choose one Agent mode per host.
+
+```powershell
+.\install-windows.ps1 -Role Node -Server https://conflux.example.com -TokenFile .\enroll.txt
+conflux-agent.exe healthcheck --require-synced
+```
+
+Delete the token file after enrollment. Services start through Windows Service Control Manager. The installer leaves firewall ports unchanged. For the CLI alone run `.\install-windows.ps1 -Role CLI`.
 
 ### Docker Compose
 
@@ -129,7 +175,7 @@ Create a `0600` `.env` file alongside it, replacing both secret placeholders wit
 CONFLUX_PUBLIC_BASE_URL=https://conflux.example.com
 CONFLUX_MASTER_KEY_HEX=REPLACE_WITH_PERSISTENT_64_HEX_CHARACTERS
 POSTGRES_PASSWORD=REPLACE_WITH_A_RANDOM_PASSWORD
-CONFLUX_SERVER_IMAGE=ghcr.io/veildawn/conflux-release:0.0.35
+CONFLUX_SERVER_IMAGE=ghcr.io/veildawn/conflux-release:0.0.36
 ```
 
 ```sh
@@ -168,11 +214,11 @@ For the published v0.0.3 release, follow the [v0.0.3 device probe instructions](
 
 Each release includes:
 
-- Standalone Linux binaries for all five components, macOS CLI and monitor-only Agent binaries, and Windows monitor-only Agent binaries.
-- `conflux-server_<version>_linux_<arch>.tar.gz` containing `conflux-server` and `conflux-ctl` for self-update.
+- Standalone Linux binaries for all five components, macOS CLI and monitor-only Agent binaries, and Windows binaries and ZIP installers for all five components.
+- `conflux-server_<version>_<linux|windows>_<arch>.tar.gz` containing `conflux-server` and `conflux-ctl` for self-update.
 - `install-server.sh`, `install-agent.sh`, `install-agent.ps1`, `install-ctl.sh`, and `release-pubkey.pem`.
 - Signed `checksums.txt`, its base64 Ed25519 signature `checksums.txt.sig`, and the identical `SHA256SUMS.txt` compatibility alias. The checksum list covers binaries, archives, installers, and the public key.
-- Ten Linux component manifests, a container-image digest manifest, and combined `manifests.json`, signed with the `conflux-release-manifest-v1` domain. macOS and Windows binaries are covered by signed checksums.
+- Ten Linux and ten Windows component manifests, a container-image digest manifest, and combined `manifests.json`, signed with the `conflux-release-manifest-v1` domain. macOS binaries are covered by signed checksums.
 - `conflux-runtime-<version>-source.tar.gz` from the same source commit as the runtime binary (`GPL-3.0-or-later`, with `Xray-core` under `MPL-2.0` and built-in Snell v6 under `GPL-3.0-or-later`). It contains the runtime module's README, license notice, adapter inventory, and pinned dependencies. See [LICENSE](LICENSE).
 
 To build the published runtime source, extract its archive, use the Go version declared in its `go.mod`, and run `go test ./...` and `go build ./cmd/conflux-runtime`. The public repository itself does not contain the application source tree.

@@ -4,7 +4,7 @@
 
 **Conflux** 的公开下载、部署模板、CI 与版本发布仓库。Conflux 是多租户代理节点管理平台，支持五种内置协议、外部订阅共享、六类客户端订阅编译、守恒流量额度（`L = U + R + A`）、DNS/ACME 自动化与双语控制台。
 
-当前稳定版本为 [v0.0.35](https://github.com/veildawn/conflux-releases/releases/tag/v0.0.35)，历史版本见[发布列表](https://github.com/veildawn/conflux-releases/releases)。应用源码在私有仓库 `veildawn/conflux-service` 中维护；**所有 GitHub Actions 均在本公开仓库运行**，私有仓库的 Actions 已关闭。
+当前稳定版本为 [v0.0.36](https://github.com/veildawn/conflux-releases/releases/tag/v0.0.36)，历史版本见[发布列表](https://github.com/veildawn/conflux-releases/releases)。应用源码在私有仓库 `veildawn/conflux-service` 中维护；**所有 GitHub Actions 均在本公开仓库运行**，私有仓库的 Actions 已关闭。
 
 客户端直接连接所选节点，由节点向目标网站转发流量。控制服务器负责订阅、配置与额度分发，普通代理数据不经过控制服务器；显式配置节点链路时才会增加指定的中转节点。五种内置协议为 VLESS + REALITY、Hysteria2、Trojan、Shadowsocks 2022 和 Snell v6，外部订阅也支持 TUIC。
 
@@ -14,15 +14,15 @@
 | --- | --- |
 | `conflux-server`、`conflux-agent`、`conflux-runtime`、`conflux-updater`、`conflux-ctl` | Linux `amd64` / `arm64` |
 | `conflux-agent`、`conflux-ctl` | macOS（`darwin`）`amd64` / `arm64` |
-| `conflux-agent`（`monitor_only`） | Windows `amd64` / `arm64` |
-| `ghcr.io/veildawn/conflux-release:0.0.35` | Linux `amd64` / `arm64` 容器镜像 |
-| `conflux-runtime-0.0.35-source.tar.gz` | 嵌入 `Xray-core 26.11.9` 与内置 Snell v6 的 GPL-3.0-or-later 运行时对应源码、依赖锁定文件、构建说明和许可证声明 |
+| `conflux-server`、`conflux-agent`、`conflux-runtime`、`conflux-updater`、`conflux-ctl` | Windows `amd64` / `arm64` |
+| `ghcr.io/veildawn/conflux-release:0.0.36` | Linux `amd64` / `arm64` 容器镜像 |
+| `conflux-runtime-0.0.36-source.tar.gz` | 嵌入 `Xray-core 26.11.9` 与内置 Snell v6 的 GPL-3.0-or-later 运行时对应源码、依赖锁定文件、构建说明和许可证声明 |
 
 [GHCR 镜像](https://github.com/veildawn/conflux-releases/pkgs/container/conflux-release)已公开，无需登录即可拉取。镜像包名为 **`conflux-release`**（单数），仓库名为 **`conflux-releases`**（复数）。部署时固定版本或镜像摘要，便于复现；`latest` 是可变标签。
 
 ## 安装
 
-以下示例明确安装 **0.0.35**。原生控制端与 Agent 安装器支持使用 systemd 的 Debian 12/13、Ubuntu 22.04/24.04/26.04，以及 `amd64` / `arm64` 架构；需要 root、本地存储、`curl`、支持 Ed25519 的 OpenSSL、`sha256sum` 和 Python 3。`monitor_only` 监控模式 Agent 还支持 Linux、macOS、Windows 与容器部署；独立 CLI 支持 Linux 和 macOS。
+以下示例明确安装 **0.0.36**。原生控制端与 Agent 安装器支持使用 systemd 的 Debian 12/13、Ubuntu 22.04/24.04/26.04，以及 `amd64` / `arm64` 架构；需要 root、本地存储、`curl`、支持 Ed25519 的 OpenSSL、`sha256sum` 和 Python 3。`monitor_only` 监控模式 Agent 还支持 Linux、macOS、Windows 与容器部署；独立 CLI 支持 Linux、macOS 和 Windows。
 
 ### 下载并校验安装脚本
 
@@ -30,7 +30,7 @@
 
 ```sh
 set -eu
-RELEASE_VERSION=0.0.35
+RELEASE_VERSION=0.0.36
 RELEASE_URL="https://github.com/veildawn/conflux-releases/releases/download/v${RELEASE_VERSION}"
 for file in release-pubkey.pem checksums.txt checksums.txt.sig install-server.sh install-agent.sh install-ctl.sh; do
   curl -fsSL "$RELEASE_URL/$file" -o "$file"
@@ -62,7 +62,7 @@ PY
 在已校验的下载目录中执行，填写已有 PostgreSQL 数据库连接和对外 HTTPS 地址：
 
 ```sh
-sudo bash ./install-server.sh --version 0.0.35 \
+sudo bash ./install-server.sh --version 0.0.36 \
   --public-base-url https://conflux.example.com \
   --database-url 'postgres://conflux:REPLACE_WITH_PASSWORD@127.0.0.1:5432/conflux?sslmode=disable' \
   --release-pubkey-pem "$PWD/release-pubkey.pem"
@@ -77,7 +77,7 @@ sudo journalctl -u conflux-server -n 50 --no-pager
 在管理后台「主机管理 → 接入 VPS」生成 15 分钟有效的注册令牌。在目标主机上将令牌存入 root 可读、权限为 `0600` 的文件，再运行已校验的安装器：
 
 ```sh
-sudo bash ./install-agent.sh --version 0.0.35 \
+sudo bash ./install-agent.sh --version 0.0.36 \
   --server https://conflux.example.com \
   --enroll-token-file /root/conflux-enroll-token \
   --release-pubkey-pem "$PWD/release-pubkey.pem"
@@ -99,7 +99,7 @@ SQLite WAL 账本必须保存在本地存储。只有显式传入 `--configure-f
 在已校验的下载目录中执行：
 
 ```sh
-sh ./install-ctl.sh --version 0.0.35 --install-dir "$HOME/.local/bin"
+sh ./install-ctl.sh --version 0.0.36 --install-dir "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 conflux-ctl version
 
@@ -113,6 +113,52 @@ conflux-ctl ops alerts --me
 集群管理员可通过 `conflux-ctl ops tasks` 和 `conflux-ctl ops alerts` 查看集群任务和告警。运行 `conflux-ctl skill rules` 可查看如何绑定订阅规则、调整顺序，并预览六种客户端的结果。
 
 原生控制端和 Agent 安装器会验证二进制 manifest 的 Ed25519 签名和 SHA-256 摘要。从 GitHub Releases 下载时，CLI 安装器需要支持 Ed25519 的 OpenSSL，先验证 `checksums.txt` 的签名，再核对产物的 SHA-256 摘要。产物由控制端提供时，安装器在核对 `X-Artifact-SHA256` 响应头摘要的同时还会验证 `.manifest.json` 伴随清单的 Ed25519 签名（不可用时自动回退至经签名的 GitHub Releases 产物）。
+
+### 原生 Windows 安装
+
+下载 `conflux-0.0.36-windows-<arch>.zip`，其中包含全部五个组件和内嵌控制台。选择 `amd64` 或 `arm64`，用上文经签名验证的校验清单核对 ZIP，解压后在该目录打开管理员权限的 64 位 PowerShell。无需 WSL 或 Docker。控制端需要已有的 PostgreSQL 数据库，请预先将连接串放入当前进程的 `CONFLUX_DATABASE_URL`。
+
+在新的空目录中运行以下命令，需要 OpenSSL 3 或更高版本。ARM64 主机请将 `$arch` 改为 `arm64`。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$arch = 'amd64'
+$zip = "conflux-0.0.36-windows-$arch.zip"
+$url = 'https://github.com/veildawn/conflux-releases/releases/download/v0.0.36'
+foreach ($file in 'release-pubkey.pem','checksums.txt','checksums.txt.sig',$zip) {
+    curl.exe -fsSL "$url/$file" -o $file
+    if ($LASTEXITCODE) { throw "Download failed for $file" }
+}
+openssl pkey -pubin -in release-pubkey.pem -outform DER -out key.der
+if ($LASTEXITCODE -or (Get-FileHash key.der).Hash -ne '5e7b7b3c6bf91b15c5a7afcf93fe9904ab329d958d63fba5816566e2bab48ea7') { throw 'Unexpected signing key' }
+[IO.File]::WriteAllBytes((Join-Path $PWD 'sig.bin'),[Convert]::FromBase64String((Get-Content checksums.txt.sig -Raw)))
+openssl pkeyutl -verify -pubin -inkey key.der -keyform DER -rawin -in checksums.txt -sigfile sig.bin
+if ($LASTEXITCODE) { throw 'Invalid signature' }
+$expected = (Get-FileHash $zip).Hash + '  ' + $zip
+if ($expected -notin (Get-Content checksums.txt)) { throw 'Invalid ZIP digest' }
+Expand-Archive $zip -DestinationPath .\Conflux
+Set-Location .\Conflux
+```
+
+安装控制端和内嵌控制台
+
+```powershell
+.\install-windows.ps1 -Role Server -Server https://conflux.example.com
+Get-Service conflux-server,conflux-updater
+```
+
+Server 角色会把 `conflux-runtime.exe` 安装到服务端同一目录。在控制台启用本机节点时，服务端会自行启动 Runtime 子进程。独立的 Node 角色用于远程托管主机。
+
+控制端默认监听 `127.0.0.1:8080`，可用 `-Port` 修改。外部访问需为上述地址配置支持 WebSocket 的 HTTPS 反向代理。首次初始化令牌在 `%ProgramData%\Conflux\logs\conflux-server.log` 中，有效期 30 分钟。备份数据库和整个 `%ProgramData%\Conflux` 目录，其中含密钥和节点账本。
+
+如需托管节点，在控制台创建一个一次性接入令牌，保存至仅管理员可读的文件，然后在目标机器运行以下命令。仅监控时将 `Node` 换成 `Monitor` 并使用对应模式的令牌。同一台机器只选择一种 Agent 模式。
+
+```powershell
+.\install-windows.ps1 -Role Node -Server https://conflux.example.com -TokenFile .\enroll.txt
+conflux-agent.exe healthcheck --require-synced
+```
+
+注册成功后删除令牌文件。服务通过 Windows 服务管理器启动，安装器不会开放防火墙端口。单独安装命令行可运行 `.\install-windows.ps1 -Role CLI`。
 
 ### Docker Compose
 
@@ -129,7 +175,7 @@ curl -fsSL https://raw.githubusercontent.com/veildawn/conflux-releases/main/depl
 CONFLUX_PUBLIC_BASE_URL=https://conflux.example.com
 CONFLUX_MASTER_KEY_HEX=REPLACE_WITH_PERSISTENT_64_HEX_CHARACTERS
 POSTGRES_PASSWORD=REPLACE_WITH_A_RANDOM_PASSWORD
-CONFLUX_SERVER_IMAGE=ghcr.io/veildawn/conflux-release:0.0.35
+CONFLUX_SERVER_IMAGE=ghcr.io/veildawn/conflux-release:0.0.36
 ```
 
 ```sh
@@ -168,11 +214,11 @@ v0.0.4 及后续版本会在管理控制台的节点页可见时自动检测当�
 
 每个版本包含：
 
-- 五个组件的 Linux 双架构独立二进制，macOS 双架构 CLI 与监控模式 Agent，以及 Windows 双架构监控模式 Agent。
-- `conflux-server_<version>_linux_<arch>.tar.gz`，包含供自更新使用的 `conflux-server` 和 `conflux-ctl`。
+- 五个组件的 Linux 双架构独立二进制，macOS 双架构 CLI 与监控模式 Agent，以及 Windows 双架构的五个组件和 ZIP 安装包。
+- `conflux-server_<version>_<linux|windows>_<arch>.tar.gz`，包含供自更新使用的 `conflux-server` 和 `conflux-ctl`。
 - `install-server.sh`、`install-agent.sh`、`install-agent.ps1`、`install-ctl.sh` 与 `release-pubkey.pem`。
 - `checksums.txt`、其 base64 编码的 Ed25519 签名 `checksums.txt.sig`，以及内容相同的兼容文件 `SHA256SUMS.txt`。校验清单覆盖二进制、压缩包、安装器和公钥。
-- 十份 Linux 组件 manifest、一份镜像摘要 manifest 及汇总 `manifests.json`，使用 `conflux-release-manifest-v1` 域签名。macOS 与 Windows 二进制由已签名的校验清单覆盖。
+- Linux 与 Windows 各十份组件 manifest、一份镜像摘要 manifest 及汇总 `manifests.json`，使用 `conflux-release-manifest-v1` 域签名。macOS 二进制由已签名的校验清单覆盖。
 - 与 runtime 二进制来自同一源码提交的 `conflux-runtime-<version>-source.tar.gz`（整体 `GPL-3.0-or-later`，含 `Xray-core` `MPL-2.0` 与内置 Snell v6 `GPL-3.0-or-later`），包含运行时模块的 README、许可证声明、适配清单及固定依赖。参见 [LICENSE](LICENSE)。
 
 如需构建发布的运行时源码，解压源码包，使用其中 `go.mod` 声明的 Go 版本，再执行 `go test ./...` 和 `go build ./cmd/conflux-runtime`。本公开仓库本身不包含应用源码树。
