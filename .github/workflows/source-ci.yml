@@ -124,7 +124,10 @@ jobs:
             done
             (cd runtime && CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -o "/tmp/bin-${arch}/conflux-runtime" ./cmd/conflux-runtime)
             CGO_ENABLED=0 GOOS=darwin GOARCH="$arch" go build -trimpath -o "/tmp/bin-darwin-${arch}/conflux-agent" ./cmd/conflux-agent
-            CGO_ENABLED=0 GOOS=windows GOARCH="$arch" go build -trimpath -o "/tmp/bin-windows-${arch}/conflux-agent.exe" ./cmd/conflux-agent
+            for bin in conflux-server conflux-agent conflux-updater conflux-ctl; do
+              CGO_ENABLED=0 GOOS=windows GOARCH="$arch" go build -trimpath -o "/tmp/bin-windows-${arch}/${bin}.exe" "./cmd/${bin}"
+            done
+            (cd runtime && CGO_ENABLED=0 GOOS=windows GOARCH="$arch" go build -trimpath -o "/tmp/bin-windows-${arch}/conflux-runtime.exe" ./cmd/conflux-runtime)
           done
 
       - name: Scrub private checkout

@@ -288,9 +288,16 @@ jobs:
             (cd _src && CGO_ENABLED=0 GOOS=darwin GOARCH="$arch" go build -trimpath \
               -ldflags="$LDFLAGS" \
               -o "${OUT_DIR}/conflux-agent-${REL_VER}-darwin-${arch}" ./cmd/conflux-agent) >/dev/null
-            (cd _src && CGO_ENABLED=0 GOOS=windows GOARCH="$arch" go build -trimpath \
-              -ldflags="$LDFLAGS" \
-              -o "${OUT_DIR}/conflux-agent-${REL_VER}-windows-${arch}.exe" ./cmd/conflux-agent) >/dev/null
+            for bin in conflux-server conflux-agent conflux-updater conflux-ctl; do
+              (cd _src && CGO_ENABLED=0 GOOS=windows GOARCH="$arch" go build -trimpath \
+                -ldflags="$LDFLAGS" -o "${OUT_DIR}/${bin}-${REL_VER}-windows-${arch}.exe" "./cmd/${bin}") >/dev/null
+            done
+            (cd _src/runtime && CGO_ENABLED=0 GOOS=windows GOARCH="$arch" go build -trimpath \
+              -ldflags="-s -w -X main.version=${REL_VER} -X main.commit=${SRC_SHA}" \
+              -o "${OUT_DIR}/conflux-runtime-${REL_VER}-windows-${arch}.exe" ./cmd/conflux-runtime) >/dev/null
+            (cd "${OUT_DIR}" && tar -czf "conflux-server_${REL_VER}_windows_${arch}.tar.gz" \
+              --transform="s/-${REL_VER}-windows-${arch}//" "conflux-server-${REL_VER}-windows-${arch}.exe" "conflux-ctl-${REL_VER}-windows-${arch}.exe")
+            bash _src/scripts/release/package-windows.sh "${OUT_DIR}" "${REL_VER}" "$arch"
           done
 
           echo "[release] Stage 4: Package GPL corresponding runtime source & installers"
