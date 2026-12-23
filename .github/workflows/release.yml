@@ -62,6 +62,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: conflux-release
+  cancel-in-progress: false
+
 env:
   SOURCE_REPO: veildawn/conflux-service
   IMAGE: ghcr.io/veildawn/conflux-release
@@ -77,7 +81,7 @@ jobs:
       should_release: ${{ steps.v.outputs.should_release }}
     steps:
       - name: Resolve source ref using repository-scoped read access
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ env.SOURCE_REPO }}
           ref: ${{ inputs.source_ref || github.ref_name }}
@@ -89,6 +93,7 @@ jobs:
 
       - id: v
         env:
+          GH_TOKEN: ${{ github.token }}
           IN_VERSION: ${{ inputs.version }}
           IN_CHANNEL: ${{ inputs.channel || 'stable' }}
           IN_SOURCE_REF: ${{ inputs.source_ref }}
@@ -115,6 +120,15 @@ jobs:
           VER="${V#v}"
           if ! [[ "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$ ]]; then
             echo "::error::version must match vX.Y.Z, got '$V'"
+            exit 1
+          fi
+          # Published versions are immutable: never rebuild or overwrite an existing release.
+          if ! EXISTING="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[].tag_name')"; then
+            echo "::error::could not list existing releases"
+            exit 1
+          fi
+          if grep -Fxq -- "$V" <<<"$EXISTING"; then
+            echo "::error::release $V already exists; publish a new version instead"
             exit 1
           fi
           CH="$IN_CHANNEL"
@@ -165,7 +179,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout private source at pinned SHA
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ env.SOURCE_REPO }}
           ref: ${{ needs.prepare.outputs.source_ref }}
@@ -174,16 +188,16 @@ jobs:
           path: _src
           persist-credentials: false
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: _src/go.mod
           cache: false
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.6.5
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
 
@@ -313,7 +327,7 @@ jobs:
           echo "[release] Stage 5: Scrub private workspace"
           rm -rf _src
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: conflux-release-binaries
           path: ${{ runner.temp }}/release-out/*
@@ -330,7 +344,7 @@ jobs:
     outputs:
       image_digest: ${{ steps.build-push.outputs.digest }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ env.SOURCE_REPO }}
           ref: ${{ needs.prepare.outputs.source_ref }}
@@ -339,9 +353,9 @@ jobs:
           path: _src
           persist-credentials: false
 
-      - uses: docker/setup-qemu-action@v4
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -355,7 +369,7 @@ jobs:
           echo "build_date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
       - id: build-push
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: _src
           file: _src/deploy/compose/Dockerfile
@@ -370,7 +384,7 @@ jobs:
             RELEASE_PUBLIC_KEY=${{ secrets.RELEASE_PUBLIC_KEY }}
           tags: |
             ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}
-            ${{ env.IMAGE }}:latest
+            ${{ needs.prepare.outputs.channel == 'stable' && format('{0}:latest', env.IMAGE) || '' }}
 
       - if: always()
         run: rm -rf _src
@@ -382,12 +396,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: conflux-release-binaries
           path: dist
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ env.SOURCE_REPO }}
           ref: ${{ needs.prepare.outputs.source_ref }}
@@ -396,7 +410,7 @@ jobs:
           path: _signer_src
           persist-credentials: false
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: _signer_src/go.mod
           cache: false
@@ -443,7 +457,7 @@ jobs:
           printf '%s\n' "$CHANGELOG" > notes.md
 
       - name: Publish immutable GitHub Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ needs.prepare.outputs.version }}
           name: Conflux ${{ needs.prepare.outputs.version }}
