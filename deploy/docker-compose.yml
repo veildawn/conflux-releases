@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: ${CONFLUX_PG_IMAGE:-postgres:16.6-bookworm}
+    image: ${CONFLUX_PG_IMAGE:-postgres:16.16-bookworm}
     container_name: conflux-postgres
     restart: unless-stopped
     environment:
