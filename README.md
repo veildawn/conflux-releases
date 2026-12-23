@@ -4,7 +4,7 @@
 
 Public downloads, deployment templates, CI, and releases for **Conflux**, a multi-tenant proxy node management platform with five built-in protocols, external subscription sharing, six-client subscription compilation, conserved traffic quotas (`L = U + R + A`), DNS/ACME automation, and a bilingual console.
 
-The current stable release is [v0.0.38](https://github.com/veildawn/conflux-releases/releases/tag/v0.0.38). See [all releases](https://github.com/veildawn/conflux-releases/releases) for release history. Application source is maintained in the private `veildawn/conflux-service` repository; all GitHub Actions run in this public repository. Actions are disabled in the private repository.
+The current stable release is [v0.0.39](https://github.com/veildawn/conflux-releases/releases/tag/v0.0.39). See [all releases](https://github.com/veildawn/conflux-releases/releases) for release history. Application source is maintained in the private `veildawn/conflux-service` repository; all GitHub Actions run in this public repository. Actions are disabled in the private repository.
 
 Clients connect to the selected node, which forwards traffic to the destination. The control server distributes subscriptions, configuration, and quota grants; ordinary proxy payload does not pass through it. Explicit node chaining adds the configured relay hops. The five built-in protocols are VLESS + REALITY, Hysteria2, Trojan, Shadowsocks 2022, and Snell v6. External subscriptions also support TUIC.
 
@@ -15,14 +15,14 @@ Clients connect to the selected node, which forwards traffic to the destination.
 | `conflux-server`, `conflux-agent`, `conflux-runtime`, `conflux-updater`, `conflux-ctl` | Linux `amd64` / `arm64` |
 | `conflux-agent`, `conflux-ctl` | macOS (`darwin`) `amd64` / `arm64` |
 | `conflux-server`, `conflux-agent`, `conflux-runtime`, `conflux-updater`, `conflux-ctl` | Windows `amd64` / `arm64` |
-| `ghcr.io/veildawn/conflux-release:0.0.38` | Linux `amd64` / `arm64` container image |
-| `conflux-runtime-0.0.38-source.tar.gz` | Source for the GPL-3.0-or-later runtime embedding `Xray-core 26.11.9` and built-in Snell v6, dependency lockfiles, build instructions, and license notice |
+| `ghcr.io/veildawn/conflux-release:0.0.39` | Linux `amd64` / `arm64` container image |
+| `conflux-runtime-0.0.39-source.tar.gz` | Source for the GPL-3.0-or-later runtime embedding `Xray-core 26.11.9` and built-in Snell v6, dependency lockfiles, build instructions, and license notice |
 
 The [GHCR image](https://github.com/veildawn/conflux-releases/pkgs/container/conflux-release) is public and can be pulled without signing in. The package name is **`conflux-release`** (singular); this repository is **`conflux-releases`** (plural). Pin a version or digest for a reproducible deployment; `latest` is a mutable tag that follows stable releases only.
 
 ## Installation
 
-The examples below install **0.0.38** explicitly. Native server and Agent installers support Debian 12/13 and Ubuntu 22.04/24.04/26.04 with systemd, on `amd64` or `arm64`. They require root, local storage, `curl`, OpenSSL with Ed25519 support, `sha256sum`, and Python 3. Monitor-only Agent enrollment also supports Linux, macOS, Windows, and Docker; the standalone CLI supports Linux, macOS and Windows.
+The examples below install **0.0.39** explicitly. Native server and Agent installers support Debian 12/13 and Ubuntu 22.04/24.04/26.04 with systemd, on `amd64` or `arm64`. They require root, local storage, `curl`, OpenSSL with Ed25519 support, `sha256sum`, and Python 3. Monitor-only Agent enrollment also supports Linux, macOS, Windows, and Docker; the standalone CLI supports Linux, macOS and Windows.
 
 ### Download and Verify Installers
 
@@ -30,7 +30,7 @@ Run in a new working directory. Download the checksum signature and installers f
 
 ```sh
 set -eu
-RELEASE_VERSION=0.0.38
+RELEASE_VERSION=0.0.39
 RELEASE_URL="https://github.com/veildawn/conflux-releases/releases/download/v${RELEASE_VERSION}"
 for file in release-pubkey.pem checksums.txt checksums.txt.sig install-server.sh install-agent.sh install-ctl.sh; do
   curl -fsSL "$RELEASE_URL/$file" -o "$file"
@@ -62,7 +62,7 @@ The fingerprint above and [release-pubkey.pem](release-pubkey.pem) are the publi
 From the verified download directory, supply an existing PostgreSQL database and your external HTTPS URL:
 
 ```sh
-sudo bash ./install-server.sh --version 0.0.38 \
+sudo bash ./install-server.sh --version 0.0.39 \
   --public-base-url https://conflux.example.com \
   --database-url 'postgres://conflux:REPLACE_WITH_PASSWORD@127.0.0.1:5432/conflux?sslmode=disable' \
   --release-pubkey-pem "$PWD/release-pubkey.pem"
@@ -77,7 +77,7 @@ Native installation listens on `127.0.0.1:8080`. Configure an HTTPS reverse prox
 Create a 15-minute enrollment token in **Hosts → Connect VPS**. Save it to a root-readable `0600` file on the target host, then run the verified installer there:
 
 ```sh
-sudo bash ./install-agent.sh --version 0.0.38 \
+sudo bash ./install-agent.sh --version 0.0.39 \
   --server https://conflux.example.com \
   --enroll-token-file /root/conflux-enroll-token \
   --release-pubkey-pem "$PWD/release-pubkey.pem"
@@ -99,7 +99,7 @@ Managed nodes support direct connections in `default` and `unshaped` modes. Subs
 From the verified download directory:
 
 ```sh
-sh ./install-ctl.sh --version 0.0.38 --install-dir "$HOME/.local/bin"
+sh ./install-ctl.sh --version 0.0.39 --install-dir "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 conflux-ctl version
 
@@ -116,15 +116,15 @@ The native server and Agent installers verify the Ed25519 signatures and SHA-256
 
 ### Native Windows installation
 
-Download `conflux-0.0.38-windows-<arch>.zip` with all five binaries and the embedded console. Choose `amd64` or `arm64`, verify the ZIP against the signed checksums above, extract it and open elevated 64-bit PowerShell there. No WSL or Docker is required. The server needs an existing PostgreSQL database. Supply its connection string through the process environment variable `CONFLUX_DATABASE_URL`.
+Download `conflux-0.0.39-windows-<arch>.zip` with all five binaries and the embedded console. Choose `amd64` or `arm64`, verify the ZIP against the signed checksums above, extract it and open elevated 64-bit PowerShell there. No WSL or Docker is required. The server needs an existing PostgreSQL database. Supply its connection string through the process environment variable `CONFLUX_DATABASE_URL`.
 
 Run this in a new, empty directory with OpenSSL 3 or newer on PATH. On ARM64 set `$arch` to `arm64`.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 $arch = 'amd64'
-$zip = "conflux-0.0.38-windows-$arch.zip"
-$url = 'https://github.com/veildawn/conflux-releases/releases/download/v0.0.38'
+$zip = "conflux-0.0.39-windows-$arch.zip"
+$url = 'https://github.com/veildawn/conflux-releases/releases/download/v0.0.39'
 foreach ($file in 'release-pubkey.pem','checksums.txt','checksums.txt.sig',$zip) {
     curl.exe -fsSL "$url/$file" -o $file
     if ($LASTEXITCODE) { throw "Download failed for $file" }
@@ -175,7 +175,7 @@ Create a `0600` `.env` file alongside it, replacing both secret placeholders wit
 CONFLUX_PUBLIC_BASE_URL=https://conflux.example.com
 CONFLUX_MASTER_KEY_HEX=REPLACE_WITH_PERSISTENT_64_HEX_CHARACTERS
 POSTGRES_PASSWORD=REPLACE_WITH_A_RANDOM_PASSWORD
-CONFLUX_SERVER_IMAGE=ghcr.io/veildawn/conflux-release:0.0.38
+CONFLUX_SERVER_IMAGE=ghcr.io/veildawn/conflux-release:0.0.39
 ```
 
 ```sh
@@ -189,6 +189,40 @@ docker compose logs --tail=50 conflux-server
 The default binding is `127.0.0.1:8080`; configure an HTTPS/WebSocket reverse proxy. PostgreSQL uses the `pgdata` volume and server state uses `conflux-data` at `/var/lib/conflux`. Back up these volumes and `.env`, and reuse the master key on every restart. Complete first-run setup using the token in the server log.
 
 Native and Compose deployments support in-app updates through the sidebar version badge. Updates verify signed checksums and binary digests; Docker stores the replacement binary in its persistent data volume and does not require mounting `/var/run/docker.sock`.
+
+## Database backup and restore
+
+Since v0.0.39, the server backs up PostgreSQL every day at 03:00 in the billing timezone and keeps the newest backup of each of the last 14 days. Once a week, and on every manual backup, it restores the backup into a scratch database and compares row counts. Failures raise an administrator alert. View backups or start one on the Console's **Backups** page, or with `conflux-ctl ops backup-status` and `conflux-ctl ops backup-run`.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `CONFLUX_BACKUP_ENABLED` | `true` | Run the daily backup |
+| `CONFLUX_BACKUP_DIR` | `<CONFLUX_DATA_DIR>/backups` | Backup directory, writable by the server |
+| `CONFLUX_BACKUP_RETENTION_DAYS` | `14` | Days to keep |
+| `CONFLUX_PG_BIN_DIR` | detected | Directory containing `pg_dump` and `pg_restore` |
+
+With Compose, set the first and third in `.env`. This needs the current `docker-compose.yml`; earlier copies do not pass them to the server.
+
+The server image includes the PostgreSQL 16 client tools. Native installations need the client tools for the database's major version, for example `apt install postgresql-client-16`. Restore checks need a database account with `CREATEDB`; without it, backups still run and are marked as not verified.
+
+Backups are stored on the control server, so copy them to another machine regularly:
+
+```sh
+docker compose cp conflux-server:/var/lib/conflux/backups ./conflux-backups
+```
+
+Backup files contain password hashes and business data; store them securely. They do **not** contain the master key or signing keys. Keep `.env` (Compose) or `/etc/conflux` (native) separately, because encrypted data in a backup cannot be read without them.
+
+To restore a Compose deployment:
+
+```sh
+docker compose stop conflux-server
+docker compose run --rm --no-deps --entrypoint conflux-ctl conflux-server \
+  restore-backup --file /var/lib/conflux/backups/conflux-YYYYMMDDTHHMMSSZ.dump --confirm
+docker compose up -d conflux-server
+```
+
+For a native installation, stop `conflux-server`, set `CONFLUX_DATABASE_URL`, run `conflux-ctl restore-backup --file <path> --confirm`, and start the service again. The backup is restored into a new database that then replaces the current one; the old database is kept under the name printed as `previous_database`. After hosts reconnect, reconcile and release each member's held quota on the **Backups** page.
 
 ## Domains with manually configured DNS
 

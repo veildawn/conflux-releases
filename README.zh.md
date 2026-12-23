@@ -4,7 +4,7 @@
 
 **Conflux** 的公开下载、部署模板、CI 与版本发布仓库。Conflux 是多租户代理节点管理平台，支持五种内置协议、外部订阅共享、六类客户端订阅编译、守恒流量额度（`L = U + R + A`）、DNS/ACME 自动化与双语控制台。
 
-当前稳定版本为 [v0.0.38](https://github.com/veildawn/conflux-releases/releases/tag/v0.0.38)，历史版本见[发布列表](https://github.com/veildawn/conflux-releases/releases)。应用源码在私有仓库 `veildawn/conflux-service` 中维护；**所有 GitHub Actions 均在本公开仓库运行**，私有仓库的 Actions 已关闭。
+当前稳定版本为 [v0.0.39](https://github.com/veildawn/conflux-releases/releases/tag/v0.0.39)，历史版本见[发布列表](https://github.com/veildawn/conflux-releases/releases)。应用源码在私有仓库 `veildawn/conflux-service` 中维护；**所有 GitHub Actions 均在本公开仓库运行**，私有仓库的 Actions 已关闭。
 
 客户端直接连接所选节点，由节点向目标网站转发流量。控制服务器负责订阅、配置与额度分发，普通代理数据不经过控制服务器；显式配置节点链路时才会增加指定的中转节点。五种内置协议为 VLESS + REALITY、Hysteria2、Trojan、Shadowsocks 2022 和 Snell v6，外部订阅也支持 TUIC。
 
@@ -15,14 +15,14 @@
 | `conflux-server`、`conflux-agent`、`conflux-runtime`、`conflux-updater`、`conflux-ctl` | Linux `amd64` / `arm64` |
 | `conflux-agent`、`conflux-ctl` | macOS（`darwin`）`amd64` / `arm64` |
 | `conflux-server`、`conflux-agent`、`conflux-runtime`、`conflux-updater`、`conflux-ctl` | Windows `amd64` / `arm64` |
-| `ghcr.io/veildawn/conflux-release:0.0.38` | Linux `amd64` / `arm64` 容器镜像 |
-| `conflux-runtime-0.0.38-source.tar.gz` | 嵌入 `Xray-core 26.11.9` 与内置 Snell v6 的 GPL-3.0-or-later 运行时对应源码、依赖锁定文件、构建说明和许可证声明 |
+| `ghcr.io/veildawn/conflux-release:0.0.39` | Linux `amd64` / `arm64` 容器镜像 |
+| `conflux-runtime-0.0.39-source.tar.gz` | 嵌入 `Xray-core 26.11.9` 与内置 Snell v6 的 GPL-3.0-or-later 运行时对应源码、依赖锁定文件、构建说明和许可证声明 |
 
 [GHCR 镜像](https://github.com/veildawn/conflux-releases/pkgs/container/conflux-release)已公开，无需登录即可拉取。镜像包名为 **`conflux-release`**（单数），仓库名为 **`conflux-releases`**（复数）。部署时固定版本或镜像摘要，便于复现；`latest` 是可变标签，只随正式版更新。
 
 ## 安装
 
-以下示例明确安装 **0.0.38**。原生控制端与 Agent 安装器支持使用 systemd 的 Debian 12/13、Ubuntu 22.04/24.04/26.04，以及 `amd64` / `arm64` 架构；需要 root、本地存储、`curl`、支持 Ed25519 的 OpenSSL、`sha256sum` 和 Python 3。`monitor_only` 监控模式 Agent 还支持 Linux、macOS、Windows 与容器部署；独立 CLI 支持 Linux、macOS 和 Windows。
+以下示例明确安装 **0.0.39**。原生控制端与 Agent 安装器支持使用 systemd 的 Debian 12/13、Ubuntu 22.04/24.04/26.04，以及 `amd64` / `arm64` 架构；需要 root、本地存储、`curl`、支持 Ed25519 的 OpenSSL、`sha256sum` 和 Python 3。`monitor_only` 监控模式 Agent 还支持 Linux、macOS、Windows 与容器部署；独立 CLI 支持 Linux、macOS 和 Windows。
 
 ### 下载并校验安装脚本
 
@@ -30,7 +30,7 @@
 
 ```sh
 set -eu
-RELEASE_VERSION=0.0.38
+RELEASE_VERSION=0.0.39
 RELEASE_URL="https://github.com/veildawn/conflux-releases/releases/download/v${RELEASE_VERSION}"
 for file in release-pubkey.pem checksums.txt checksums.txt.sig install-server.sh install-agent.sh install-ctl.sh; do
   curl -fsSL "$RELEASE_URL/$file" -o "$file"
@@ -62,7 +62,7 @@ PY
 在已校验的下载目录中执行，填写已有 PostgreSQL 数据库连接和对外 HTTPS 地址：
 
 ```sh
-sudo bash ./install-server.sh --version 0.0.38 \
+sudo bash ./install-server.sh --version 0.0.39 \
   --public-base-url https://conflux.example.com \
   --database-url 'postgres://conflux:REPLACE_WITH_PASSWORD@127.0.0.1:5432/conflux?sslmode=disable' \
   --release-pubkey-pem "$PWD/release-pubkey.pem"
@@ -77,7 +77,7 @@ sudo journalctl -u conflux-server -n 50 --no-pager
 在管理后台「主机管理 → 接入 VPS」生成 15 分钟有效的注册令牌。在目标主机上将令牌存入 root 可读、权限为 `0600` 的文件，再运行已校验的安装器：
 
 ```sh
-sudo bash ./install-agent.sh --version 0.0.38 \
+sudo bash ./install-agent.sh --version 0.0.39 \
   --server https://conflux.example.com \
   --enroll-token-file /root/conflux-enroll-token \
   --release-pubkey-pem "$PWD/release-pubkey.pem"
@@ -99,7 +99,7 @@ SQLite WAL 账本必须保存在本地存储。只有显式传入 `--configure-f
 在已校验的下载目录中执行：
 
 ```sh
-sh ./install-ctl.sh --version 0.0.38 --install-dir "$HOME/.local/bin"
+sh ./install-ctl.sh --version 0.0.39 --install-dir "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 conflux-ctl version
 
@@ -116,15 +116,15 @@ conflux-ctl ops alerts --me
 
 ### 原生 Windows 安装
 
-下载 `conflux-0.0.38-windows-<arch>.zip`，其中包含全部五个组件和内嵌控制台。选择 `amd64` 或 `arm64`，用上文经签名验证的校验清单核对 ZIP，解压后在该目录打开管理员权限的 64 位 PowerShell。无需 WSL 或 Docker。控制端需要已有的 PostgreSQL 数据库，请预先将连接串放入当前进程的 `CONFLUX_DATABASE_URL`。
+下载 `conflux-0.0.39-windows-<arch>.zip`，其中包含全部五个组件和内嵌控制台。选择 `amd64` 或 `arm64`，用上文经签名验证的校验清单核对 ZIP，解压后在该目录打开管理员权限的 64 位 PowerShell。无需 WSL 或 Docker。控制端需要已有的 PostgreSQL 数据库，请预先将连接串放入当前进程的 `CONFLUX_DATABASE_URL`。
 
 在新的空目录中运行以下命令，需要 OpenSSL 3 或更高版本。ARM64 主机请将 `$arch` 改为 `arm64`。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 $arch = 'amd64'
-$zip = "conflux-0.0.38-windows-$arch.zip"
-$url = 'https://github.com/veildawn/conflux-releases/releases/download/v0.0.38'
+$zip = "conflux-0.0.39-windows-$arch.zip"
+$url = 'https://github.com/veildawn/conflux-releases/releases/download/v0.0.39'
 foreach ($file in 'release-pubkey.pem','checksums.txt','checksums.txt.sig',$zip) {
     curl.exe -fsSL "$url/$file" -o $file
     if ($LASTEXITCODE) { throw "Download failed for $file" }
@@ -175,7 +175,7 @@ curl -fsSL https://raw.githubusercontent.com/veildawn/conflux-releases/main/depl
 CONFLUX_PUBLIC_BASE_URL=https://conflux.example.com
 CONFLUX_MASTER_KEY_HEX=REPLACE_WITH_PERSISTENT_64_HEX_CHARACTERS
 POSTGRES_PASSWORD=REPLACE_WITH_A_RANDOM_PASSWORD
-CONFLUX_SERVER_IMAGE=ghcr.io/veildawn/conflux-release:0.0.38
+CONFLUX_SERVER_IMAGE=ghcr.io/veildawn/conflux-release:0.0.39
 ```
 
 ```sh
@@ -189,6 +189,40 @@ docker compose logs --tail=50 conflux-server
 默认绑定 `127.0.0.1:8080`，需要配置 HTTPS/WebSocket 反向代理。PostgreSQL 数据位于 `pgdata` 卷，服务端状态位于挂载到 `/var/lib/conflux` 的 `conflux-data` 卷。备份数据卷和 `.env`，每次重启复用同一主密钥。使用服务端日志中的令牌完成首次初始化。
 
 原生和 Compose 部署均支持通过侧边栏版本徽章执行应用内升级。升级会验证已签名的校验清单和二进制摘要；Docker 模式将替换二进制保存在持久化数据卷中，无需挂载 `/var/run/docker.sock`。
+
+## 数据库备份与恢复
+
+自 v0.0.39 起，控制端每天 03:00（结算时区）自动备份 PostgreSQL，保留最近 14 天中每天最新的一份。每周以及每次手动备份时，会把备份还原到临时库并核对行数。备份失败会向管理员告警。可在控制台**备份与恢复**页面查看或手动备份，也可使用 `conflux-ctl ops backup-status` 和 `conflux-ctl ops backup-run`。
+
+| 环境变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `CONFLUX_BACKUP_ENABLED` | `true` | 是否每天自动备份 |
+| `CONFLUX_BACKUP_DIR` | `<CONFLUX_DATA_DIR>/backups` | 备份目录，控制端必须可写 |
+| `CONFLUX_BACKUP_RETENTION_DAYS` | `14` | 保留天数 |
+| `CONFLUX_PG_BIN_DIR` | 自动查找 | `pg_dump` 和 `pg_restore` 所在目录 |
+
+Compose 部署可在 `.env` 中设置第一项和第三项。需要使用当前的 `docker-compose.yml`，旧文件不会把它们传给控制端。
+
+服务端镜像自带 PostgreSQL 16 客户端。原生安装需要自行安装与数据库主版本一致的客户端，例如 `apt install postgresql-client-16`。恢复校验要求数据库账号有 `CREATEDB` 权限；没有时仍会备份，并标记为未校验。
+
+备份保存在控制端服务器上，请定期复制到其他机器：
+
+```sh
+docker compose cp conflux-server:/var/lib/conflux/backups ./conflux-backups
+```
+
+备份文件含密码哈希和业务数据，请妥善保管。备份**不包含**主密钥和签名密钥，必须另外保存 `.env`（Compose）或 `/etc/conflux`（原生安装），否则无法解密备份中的加密内容。
+
+恢复 Compose 部署：
+
+```sh
+docker compose stop conflux-server
+docker compose run --rm --no-deps --entrypoint conflux-ctl conflux-server \
+  restore-backup --file /var/lib/conflux/backups/conflux-YYYYMMDDTHHMMSSZ.dump --confirm
+docker compose up -d conflux-server
+```
+
+原生安装请先停止 `conflux-server`，设置 `CONFLUX_DATABASE_URL`，执行 `conflux-ctl restore-backup --file <路径> --confirm`，再启动服务。备份会先还原到新库，再替换现有数据库；原数据库会保留，名称见输出的 `previous_database`。主机重新连接后，在**备份与恢复**页面核对并解除各成员的配额冻结。
 
 ## 使用手动解析的域名
 
